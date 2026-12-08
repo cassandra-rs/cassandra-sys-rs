@@ -24,9 +24,10 @@ A few important notes:
   code then please do so.
 
 If updating the Cassandra driver version, there are examples at #18 and #39. The steps are:
-  * Update `cassandra.h` from the latest driver.
-  * Regenerate the binding code with [bindgen](https://rust-lang.github.io/rust-bindgen/),
-    using `--size_t-is-usize` for compatibility.
+  * Update `cassandra.h` from the latest driver and regenerate the binding code with
+    `scripts/regenerate.sh <driver checkout> <tag>`. The script runs
+    [bindgen](https://rust-lang.github.io/rust-bindgen/) with the options the crate
+    has always used; read its comments for the bindgen version it needs.
   * Update or add examples - we should ideally have code that uses each new binding.
   * Update the changelog.
   * Update the CI files to download the correct driver library.
