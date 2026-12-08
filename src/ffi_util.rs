@@ -27,11 +27,9 @@ pub unsafe fn raw2utf8(
 }
 
 impl From<cass_bool_t> for bool {
+    /// Any value other than `cass_false` is true, as in C.
     fn from(b: cass_bool_t) -> Self {
-        match b {
-            cass_bool_t::cass_true => true,
-            cass_bool_t::cass_false => false,
-        }
+        b != cass_bool_t::cass_false
     }
 }
 
@@ -81,5 +79,10 @@ mod tests {
     fn cass_bool_round_trips() {
         assert!(bool::from(cass_bool_t::from(true)));
         assert!(!bool::from(cass_bool_t::from(false)));
+    }
+
+    #[test]
+    fn cass_bool_treats_any_nonzero_value_as_true() {
+        assert!(bool::from(cass_bool_t(2)));
     }
 }

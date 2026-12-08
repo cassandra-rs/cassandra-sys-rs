@@ -34,9 +34,9 @@ unsafe fn print_schema_value(value: &CassValue) {
             cass_value_get_bool(value, &mut b);
             println!(
                 "{}",
-                match b {
-                    cass_true => "true",
-                    cass_false => "false",
+                match bool::from(b) {
+                    true => "true",
+                    false => "false",
                 }
             );
         }
@@ -65,9 +65,9 @@ unsafe fn print_schema_value(value: &CassValue) {
         CASS_VALUE_TYPE_MAP => {
             print_schema_map(value);
         }
-        _ => match cass_value_is_null(value) {
-            cass_true => println!("null"),
-            cass_false => println!("<unhandled type>: {:?}", cass_value_type(value)),
+        _ => match bool::from(cass_value_is_null(value)) {
+            true => println!("null"),
+            false => println!("<unhandled type>: {:?}", cass_value_type(value)),
         },
     }
 }
