@@ -6,6 +6,13 @@ This file's format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+### Added
+
+### Changed
+
+### Fixed
+
+## [2.0.0] - 2026-12-08
 This is a breaking release. See [Upgrading to 2.0](README.md#upgrading-to-20).
 
 ### Added
@@ -156,7 +163,8 @@ released versions.
 ### Changed
 - (Pre-fork version.)
 
-[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.2.0...HEAD
+[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.2.0...2.0.0
 [1.2.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.1...1.2.0
 [1.1.1]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.0.0...1.1.0
