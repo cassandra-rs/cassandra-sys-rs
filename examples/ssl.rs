@@ -60,6 +60,12 @@ fn main() {
             }
         }
 
+        // Refuse TLS versions older than 1.2, to prevent downgrade attacks.
+        let rc = cass_ssl_set_min_protocol_version(ssl, CASS_SSL_VERSION_TLS1_2);
+        if rc != CASS_OK {
+            println!("Failed to set the minimum TLS version: {:?}", rc);
+        }
+
         cass_cluster_set_ssl(cluster, ssl);
 
         let connect_future = cass_session_connect(session, cluster);
