@@ -49,13 +49,30 @@ This crate links the driver dynamically. By default, `/usr/lib`, `/usr/lib64`, `
 
 A semicolon separated list of additional directories to add to the linker search path may be specified through the `CASSANDRA_SYS_LIB_PATH` environment variable.
 
-## Feature flags
+## Upgrading to 2.0
 
-The feature flag `early_access_min_tls_version` is deprecated and does nothing. It enabled `cass_ssl_set_min_protocol_version` before that function was in a released driver. The function shipped in driver 2.17.0, and it is now part of the main bindings. The flag will be removed in the next breaking release.
+Version 2.0 changes how the C enums are represented. Each enum is now a newtype
+struct with associated constants, for example `pub struct CassError_(pub u32)`
+with `CassError_::CASS_OK`, instead of a Rust `enum`. The driver can return
+values that the header does not list, such as a server error code read off the
+wire. Storing such a value in a Rust `enum` is undefined behaviour.
+
+Every enum constant is also available at the top level of the crate, as in C,
+for example `CASS_OK` and `cass_true`. To migrate:
+
+- A `match` on an enum value needs a `_` arm, because other values are possible.
+- `match` on a `cass_bool_t` can become `if b == cass_true` or `match bool::from(b)`.
+- Casts such as `rc as u32` become `rc.0`.
+- The bindings only contain the driver's own items. The glibc and stdint items
+  that 1.x re-exported, such as `__GLIBC_MINOR__` or `uint_fast16_t`, are gone.
+- `CASS_UINT64_MAX` is now a `cass_uint64_t` (it was a wrongly typed `i32`).
+- The `early_access_min_tls_version` feature and the `min_tls_version` module are
+  removed. The minimum TLS version API is in the main bindings.
+- The crate requires Rust 1.82 or later.
 
 ## Autogeneration
 
-The file `src/cassandra.rs` is generated from `cassandra.h` by `scripts/regenerate.sh`. The script records the bindgen version and options. Read the comments in the script before you run it.
+The files `src/cassandra.rs` and `src/reexports.rs` are generated from `cassandra.h` by `scripts/regenerate.sh`. The script records the bindgen version and options. Read the comments in the script before you run it.
 
 The bindings match driver 2.17.1. You need driver 2.17.0 or later to call `cass_cluster_set_histogram_refresh_interval` or `cass_ssl_set_min_protocol_version`.
 

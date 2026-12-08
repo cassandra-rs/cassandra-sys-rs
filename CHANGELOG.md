@@ -6,11 +6,33 @@ This file's format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
+This is a breaking release. See [Upgrading to 2.0](README.md#upgrading-to-20).
+
 ### Added
+* Every enum constant is re-exported at the top level of the crate, for example
+  `CASS_OK`, `CASS_CONSISTENCY_QUORUM` and `cass_true`.
+* Compile-time layout checks for the generated structs.
 
 ### Changed
+* Every C enum, including `cass_bool_t`, is generated as a newtype struct with
+  associated constants instead of a Rust `enum`. A `match` on one needs a `_` arm.
+* Generate only the driver's own items. The glibc and stdint items that 1.x
+  re-exported are gone.
+* `CASS_UINT64_MAX` is a `cass_uint64_t`; bindgen typed it as `i32`.
+* Generate the bindings with bindgen 0.73.2. The crate requires Rust 1.82 or later.
+* `From<cass_bool_t> for bool` treats any value other than `cass_false` as true.
+
+### Removed
+* The `early_access_min_tls_version` feature and the `min_tls_version` module.
+  The minimum TLS version API is in the main bindings since 1.2.0.
 
 ### Fixed
+* Undefined behaviour when the driver returned an enum value that the header does
+  not list. The driver passes some values straight from the server: an unknown
+  server error code becomes a `CassError` (for example from
+  `cass_future_error_code`), and a consistency level from an error response becomes
+  a `CassConsistency`. A data type code with no `CassValueType` could also reach
+  Rust. In 1.x, each of these was an invalid Rust `enum` value.
 
 ## [1.2.0] - 2026-12-08
 ### Added
