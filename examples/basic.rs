@@ -90,18 +90,20 @@ fn select_from_basic(
                         cass_value_get_float(cass_row_get_column(row, 3), b_flt);
                         cass_value_get_int32(cass_row_get_column(row, 4), b_i32);
                         cass_value_get_int64(cass_row_get_column(row, 5), b_i64);
-
-                        cass_statement_free(statement);
-                        cass_iterator_free(iterator);
                     }
                     cass_false => {}
                 }
+                cass_iterator_free(iterator);
                 cass_result_free(result);
                 Ok(())
             }
-            rc => Err(rc),
+            rc => {
+                print_error(&mut *future);
+                Err(rc)
+            }
         };
         cass_future_free(future);
+        cass_statement_free(statement);
         result
     }
 }
