@@ -13,8 +13,8 @@ sudo apt-get install -y libuv1-dev cmake g++ libssl-dev zlib1g-dev
 # Set VERSION to one of the tags here: https://github.com/apache/cassandra-cpp-driver/tags
 # This is the version of the cpp driver that will be installed and therefore tested against.
 # COMMIT is the commit that tag points at, checked so that a moved tag is noticed.
-VERSION=2.16.2
-COMMIT=90df2c9ca1aa184a746445698533c71f7f34a2e1
+VERSION=2.17.1
+COMMIT=e05897d72fdac08a212ed3136b7790232670e329
 
 PACKAGE_NAME="cassandra-cpp-driver_${VERSION}-1_amd64"
 FILE_PATH="packages/${PACKAGE_NAME}.deb"

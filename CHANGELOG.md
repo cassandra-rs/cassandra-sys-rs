@@ -7,10 +7,30 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+
+### Changed
+
+### Fixed
+
+## [1.2.0] - 2026-12-08
+### Added
+* Bindings for the functions and types that driver 2.17 adds:
+  `cass_cluster_set_histogram_refresh_interval`, `cass_ssl_set_min_protocol_version`
+  and `CassSslTlsVersion`. These are now in the main bindings, so you no longer need the
+  `early_access_min_tls_version` feature to use them. A program that calls them needs
+  driver 2.17.0 or later.
+* `metrics` example, which shows the histogram refresh interval. The `ssl` example
+  now sets a minimum TLS version.
+* `scripts/regenerate.sh`, which records how `src/cassandra.rs` is generated.
 * Unit tests for `raw2utf8` and the `cass_bool_t` conversions.
 * CI now runs the examples against the Cassandra service container.
 
 ### Changed
+* Regenerate the bindings from the driver 2.17.1 header (previously 2.16.0), with the
+  same bindgen version and options. The doc comments follow the new header. The leaked
+  glibc constants (for example `__GLIBC_MINOR__`) now reflect the glibc of the machine
+  that generated the file; they will be removed in 2.0.
+* CI tests against driver 2.17.1.
 * Use the 2021 edition (previously defaulted to 2015). This does not affect the public API.
 * The build script now uses the target's OS and architecture rather than the host's
   when choosing the C++ standard library and multiarch library directories, so
@@ -19,6 +39,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 * CI: replace the retired Ubuntu 20.04 runners with 24.04, update actions, and deny
   clippy warnings. The driver is fetched from its new home at
   `apache/cassandra-cpp-driver` and checked against the expected commit.
+
+### Deprecated
+* The `early_access_min_tls_version` feature does nothing. Its
+  `min_tls_version` module now re-exports the generated items. The feature will be
+  removed in the next breaking release.
 
 ### Fixed
 * `raw2utf8` no longer has undefined behaviour when passed a null pointer (as left in
@@ -109,7 +134,8 @@ released versions.
 ### Changed
 - (Pre-fork version.)
 
-[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.1...HEAD
+[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.1...1.2.0
 [1.1.1]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/0.12.3...1.0.0

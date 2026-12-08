@@ -80,7 +80,7 @@ jobs:
       - name: run examples
         run: |
           for example in simple basic async batch bind_by_name collections maps \
-                         named_parameters paging prepared schema_meta tuple udt uuid logging; do
+                         named_parameters paging prepared schema_meta tuple udt uuid logging metrics; do
             echo "::group::$example"
             cargo run ${{ matrix.cargo_flags }} --example "$example"
             echo "::endgroup::"

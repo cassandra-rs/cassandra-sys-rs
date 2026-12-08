@@ -1,20 +1,10 @@
-//! Custom module exposing the not-yet-released minimum TLS version features in the datastax
-//! driver.
+//! Deprecated: the minimum TLS version API is in the main bindings.
+//!
+//! `cass_ssl_set_min_protocol_version` and `CassSslTlsVersion` shipped in driver 2.17.0, and
+//! they are now generated from `cassandra.h` with the rest of the bindings. This module only
+//! re-exports them, so that code using the `early_access_min_tls_version` feature still builds.
+//! The feature does nothing, and will be removed in the next breaking release.
 
-use crate::cassandra::{CassError, CassSsl};
-
-#[repr(u32)]
-#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
-pub enum CassSslTlsVersion_ {
-    CASS_SSL_VERSION_TLS1 = 0,
-    CASS_SSL_VERSION_TLS1_1 = 1,
-    CASS_SSL_VERSION_TLS1_2 = 2,
-}
-pub use self::CassSslTlsVersion_ as CassSslTlsVersion;
-
-extern "C" {
-    pub fn cass_ssl_set_min_protocol_version(
-        ssl: *mut CassSsl,
-        min_version: CassSslTlsVersion,
-    ) -> CassError;
-}
+pub use crate::cassandra::{
+    cass_ssl_set_min_protocol_version, CassSslTlsVersion, CassSslTlsVersion_,
+};
