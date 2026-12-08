@@ -105,8 +105,6 @@ fn main() {
 
         let items: Vec<&str> = vec!["apple", "orange", "banana", "mango"];
 
-        cass_cluster_set_protocol_version(cluster, 2);
-
         connect_session(session, cluster).unwrap();
         execute_query(session,
                       "CREATE KEYSPACE IF NOT EXISTS examples WITH replication = { 'class': 'SimpleStrategy', \

@@ -86,5 +86,9 @@ fn main() {
                 println!("Unable to connect: {:?}", raw2utf8(message, message_length));
             }
         }
+
+        cass_future_free(connect_future);
+        cass_session_free(session);
+        cass_cluster_free(cluster);
     };
 }
