@@ -47,7 +47,7 @@ fn main() {
         cass_cluster_set_contact_points(cluster, contact_point.as_ptr());
 
         // Only verify the certification and not the identity
-        cass_ssl_set_verify_flags(ssl, CASS_SSL_VERIFY_PEER_CERT as i32);
+        cass_ssl_set_verify_flags(ssl, CASS_SSL_VERIFY_PEER_CERT.0 as i32);
 
         match load_trusted_cert_file("cert.pem", &mut *ssl) {
             Ok(_) => {}
@@ -56,7 +56,7 @@ fn main() {
                     "Failed to load certificate disabling peer verification: {:?}",
                     rc
                 );
-                cass_ssl_set_verify_flags(ssl, CASS_SSL_VERIFY_NONE as i32);
+                cass_ssl_set_verify_flags(ssl, CASS_SSL_VERIFY_NONE.0 as i32);
             }
         }
 

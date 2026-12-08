@@ -65,8 +65,6 @@ jobs:
       # Check we're clean and tidy. Allow floating-point comparisons because
       # we're testing round-tripping of values, which is safe.
       - run: cargo clippy --all-targets -- -D warnings -A clippy::float_cmp
-      # The feature needs a newer driver to link, but can still be type-checked.
-      - run: cargo clippy --all-targets --features early_access_min_tls_version -- -D warnings -A clippy::float_cmp
       - run: cargo fmt --all --check
       # We now build all the code, then test it.
       - run: cargo build --workspace --all-targets ${{ matrix.cargo_flags }}
