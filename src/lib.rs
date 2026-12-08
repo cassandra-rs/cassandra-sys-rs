@@ -3,22 +3,33 @@
 
 pub use ffi_util::*;
 
-pub use cassandra::cass_bool_t::{cass_false, cass_true};
-
-pub use cassandra::CassBatchType_::*;
-pub use cassandra::CassCollectionType_::{
-    CASS_COLLECTION_TYPE_LIST, CASS_COLLECTION_TYPE_MAP, CASS_COLLECTION_TYPE_SET,
-};
-pub use cassandra::CassError_::*;
-pub use cassandra::CassLogLevel_::CASS_LOG_INFO;
-pub use cassandra::CassSslTlsVersion_::*;
-pub use cassandra::CassSslVerifyFlags::*;
-pub use cassandra::CassValueType_::*;
-
 pub use cassandra::*;
+pub use reexports::*;
 
 mod cassandra;
 pub mod ffi_util;
+mod reexports;
 
-#[cfg(feature = "early_access_min_tls_version")]
-pub mod min_tls_version;
+/// The largest `cass_uint64_t`. The driver uses it, for example, to mean "no
+/// statement-level request timeout".
+pub const CASS_UINT64_MAX: cass_uint64_t = cass_uint64_t::MAX;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn values_the_header_does_not_list_are_representable() {
+        // A server error code that the header does not list, as the driver
+        // returns it for a protocol v5 server (CDC_WRITE_FAILURE, 0x1600).
+        let rc = CassError(CASS_ERROR_SERVER_SERVER_ERROR.0 & 0xFF00_0000 | 0x1600);
+        assert_ne!(rc, CASS_OK);
+        assert!(!matches!(rc, CASS_OK | CASS_ERROR_SERVER_SERVER_ERROR));
+        assert_eq!(CassConsistency(0x1234).0, 0x1234);
+    }
+
+    #[test]
+    fn uint64_max_has_the_right_type() {
+        assert_eq!(CASS_UINT64_MAX, u64::MAX);
+    }
+}

@@ -10,6 +10,8 @@ license = "Apache-2.0"
 name = "cassandra-cpp-sys"
 version = "1.2.1-pre"
 edition = "2021"
+# Keep in step with RUST_TARGET in scripts/regenerate.sh.
+rust-version = "1.82"
 authors = ["Keith Wansbrough <keithw@lochan.org>"]
 links = "cassandra"
 build = "build.rs"
@@ -20,8 +22,3 @@ name = "cassandra_cpp_sys"
 [dev-dependencies]
 log = "0.4"
 env_logger = "0.11"
-
-[features]
-default = []
-# Deprecated: does nothing. The minimum TLS version API is in the main bindings since 1.2.0.
-early_access_min_tls_version = []

@@ -75,23 +75,20 @@ fn select_from_basic(
             CASS_OK => {
                 let result = cass_future_get_result(future);
                 let iterator = cass_iterator_from_result(result);
-                match cass_iterator_next(iterator) {
-                    cass_true => {
-                        let row = cass_iterator_get_row(iterator);
+                if cass_iterator_next(iterator) == cass_true {
+                    let row = cass_iterator_get_row(iterator);
 
-                        let b_bln = &mut basic.bln;
-                        let b_dbl = &mut basic.dbl;
-                        let b_flt = &mut basic.flt;
-                        let b_i32 = &mut basic.i32;
-                        let b_i64 = &mut basic.i64;
+                    let b_bln = &mut basic.bln;
+                    let b_dbl = &mut basic.dbl;
+                    let b_flt = &mut basic.flt;
+                    let b_i32 = &mut basic.i32;
+                    let b_i64 = &mut basic.i64;
 
-                        cass_value_get_bool(cass_row_get_column(row, 1), b_bln);
-                        cass_value_get_double(cass_row_get_column(row, 2), b_dbl);
-                        cass_value_get_float(cass_row_get_column(row, 3), b_flt);
-                        cass_value_get_int32(cass_row_get_column(row, 4), b_i32);
-                        cass_value_get_int64(cass_row_get_column(row, 5), b_i64);
-                    }
-                    cass_false => {}
+                    cass_value_get_bool(cass_row_get_column(row, 1), b_bln);
+                    cass_value_get_double(cass_row_get_column(row, 2), b_dbl);
+                    cass_value_get_float(cass_row_get_column(row, 3), b_flt);
+                    cass_value_get_int32(cass_row_get_column(row, 4), b_i32);
+                    cass_value_get_int64(cass_row_get_column(row, 5), b_i64);
                 }
                 cass_iterator_free(iterator);
                 cass_result_free(result);
