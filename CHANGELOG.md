@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+
+### Changed
+
+### Fixed
+
+## [1.2.0] - 2026-12-08
+### Added
 * Bindings for the functions and types that driver 2.17 adds:
   `cass_cluster_set_histogram_refresh_interval`, `cass_ssl_set_min_protocol_version`
   and `CassSslTlsVersion`. These are now in the main bindings, so you no longer need the
@@ -127,7 +134,8 @@ released versions.
 ### Changed
 - (Pre-fork version.)
 
-[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.1...HEAD
+[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.2.0...HEAD
+[1.2.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.1...1.2.0
 [1.1.1]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.0...1.1.1
 [1.1.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.0.0...1.1.0
 [1.0.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/0.12.3...1.0.0
