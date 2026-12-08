@@ -11,6 +11,7 @@ pub use cassandra::CassCollectionType_::{
 };
 pub use cassandra::CassError_::*;
 pub use cassandra::CassLogLevel_::CASS_LOG_INFO;
+pub use cassandra::CassSslTlsVersion_::*;
 pub use cassandra::CassSslVerifyFlags::*;
 pub use cassandra::CassValueType_::*;
 
@@ -21,5 +22,3 @@ pub mod ffi_util;
 
 #[cfg(feature = "early_access_min_tls_version")]
 pub mod min_tls_version;
-#[cfg(feature = "early_access_min_tls_version")]
-pub use min_tls_version::{CassSslTlsVersion::*, *};
