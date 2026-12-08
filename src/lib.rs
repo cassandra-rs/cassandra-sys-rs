@@ -1,7 +1,5 @@
 #![allow(non_camel_case_types)]
 #![allow(non_upper_case_globals)]
-#![cfg_attr(feature = "clippy", feature(plugin))]
-#![recursion_limit = "1024"]
 
 pub use ffi_util::*;
 
