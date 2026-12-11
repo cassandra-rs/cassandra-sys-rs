@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+* `CASS_SSL_VERSION_TLS1_3`, from driver 2.17.2. Only driver 2.17.2 or later, built
+  with OpenSSL 1.1.1 or later, accepts it in `cass_ssl_set_min_protocol_version`;
+  other drivers return `CASS_ERROR_LIB_BAD_PARAMS`.
 
 ### Changed
+* Regenerate the bindings from the driver 2.17.2 header, with the same bindgen version
+  and options. The doc comments follow the new header: from driver 2.17.2,
+  `cass_cluster_set_load_balance_dc_aware(_n)` accepts a NULL or empty `local_dc` and
+  then uses the data center of the first connected node. Earlier drivers return
+  `CASS_ERROR_LIB_BAD_PARAMS` for it.
+* CI tests against driver 2.17.2.
 
 ### Fixed
 
