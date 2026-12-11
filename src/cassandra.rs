@@ -2,7 +2,7 @@
 
 pub const CASS_VERSION_MAJOR: u32 = 2;
 pub const CASS_VERSION_MINOR: u32 = 17;
-pub const CASS_VERSION_PATCH: u32 = 1;
+pub const CASS_VERSION_PATCH: u32 = 2;
 pub const CASS_VERSION_SUFFIX: &[u8; 1] = b"\0";
 pub const CASS_INET_V4_LENGTH: u32 = 4;
 pub const CASS_INET_V6_LENGTH: u32 = 16;
@@ -662,6 +662,7 @@ impl CassSslTlsVersion_ {
     pub const CASS_SSL_VERSION_TLS1: CassSslTlsVersion_ = CassSslTlsVersion_(0);
     pub const CASS_SSL_VERSION_TLS1_1: CassSslTlsVersion_ = CassSslTlsVersion_(1);
     pub const CASS_SSL_VERSION_TLS1_2: CassSslTlsVersion_ = CassSslTlsVersion_(2);
+    pub const CASS_SSL_VERSION_TLS1_3: CassSslTlsVersion_ = CassSslTlsVersion_(3);
 }
 #[repr(transparent)]
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
@@ -1349,7 +1350,7 @@ unsafe extern "C" {
     pub fn cass_cluster_set_load_balance_round_robin(cluster: *mut CassCluster);
 }
 unsafe extern "C" {
-    #[doc = " Configures the cluster to use DC-aware load balancing.\n For each query, all live nodes in a primary 'local' DC are tried first,\n followed by any node from other DCs.\n\n <b>Note:</b> This is the default, and does not need to be called unless\n switching an existing from another policy or changing settings.\n Without further configuration, a default local_dc is chosen from the\n first connected contact point, and no remote hosts are considered in\n query plans. If relying on this mechanism, be sure to use only contact\n points from the local DC.\n\n @deprecated The remote DC settings for DC-aware are not suitable for most\n scenarios that require DC failover. There is also unhandled gap between\n replication factor number of nodes failing and the full cluster failing. Only\n the remote DC settings are being deprecated.\n\n @public @memberof CassCluster\n\n @param[in] cluster\n @param[in] local_dc The primary data center to try first\n @param[in] used_hosts_per_remote_dc The number of hosts used in each remote\n DC if no hosts are available in the local dc (<b>deprecated</b>)\n @param[in] allow_remote_dcs_for_local_cl Allows remote hosts to be used if no\n local dc hosts are available and the consistency level is LOCAL_ONE or\n LOCAL_QUORUM (<b>deprecated</b>)\n @return CASS_OK if successful, otherwise an error occurred"]
+    #[doc = " Configures the cluster to use DC-aware load balancing.\n For each query, all live nodes in a primary 'local' DC are tried first,\n followed by any node from other DCs.\n\n <b>Important:</b> Pass in NULL for local_dc to automatically use the data center of the first\n connected control connection host as the primary data center. This approach is recommended\n over manually selecting the local_dc.\n\n <b>Note:</b> This is the default, and does not need to be called unless\n switching an existing from another policy or changing settings.\n Without further configuration, a default local_dc is chosen from the\n first connected contact point, and no remote hosts are considered in\n query plans. If relying on this mechanism, be sure to use only contact\n points from the local DC.\n\n @deprecated The remote DC settings for DC-aware are not suitable for most\n scenarios that require DC failover. There is also unhandled gap between\n replication factor number of nodes failing and the full cluster failing. Only\n the remote DC settings are being deprecated.\n\n @public @memberof CassCluster\n\n @param[in] cluster\n @param[in] local_dc The primary data center to try first, or NULL to use the DC of the first connected node\n @param[in] used_hosts_per_remote_dc The number of hosts used in each remote\n DC if no hosts are available in the local dc (<b>deprecated</b>)\n @param[in] allow_remote_dcs_for_local_cl Allows remote hosts to be used if no\n local dc hosts are available and the consistency level is LOCAL_ONE or\n LOCAL_QUORUM (<b>deprecated</b>)\n @return CASS_OK if successful, otherwise an error occurred"]
     pub fn cass_cluster_set_load_balance_dc_aware(
         cluster: *mut CassCluster,
         local_dc: *const ::std::os::raw::c_char,
@@ -1358,7 +1359,7 @@ unsafe extern "C" {
     ) -> CassError;
 }
 unsafe extern "C" {
-    #[doc = " Same as cass_cluster_set_load_balance_dc_aware(), but with lengths for string\n parameters.\n\n @deprecated The remote DC settings for DC-aware are not suitable for most\n scenarios that require DC failover. There is also unhandled gap between\n replication factor number of nodes failing and the full cluster failing. Only\n the remote DC settings are being deprecated.\n\n @public @memberof CassCluster\n\n @param[in] cluster\n @param[in] local_dc\n @param[in] local_dc_length\n @param[in] used_hosts_per_remote_dc (<b>deprecated</b>)\n @param[in] allow_remote_dcs_for_local_cl (<b>deprecated</b>)\n @return same as cass_cluster_set_load_balance_dc_aware()\n\n @see cass_cluster_set_load_balance_dc_aware()"]
+    #[doc = " Same as cass_cluster_set_load_balance_dc_aware(), but with lengths for string\n parameters.\n\n <b>Important:</b> If local_dc is NULL or local_dc_length is 0, the data center of\n the first connected control connection host will be automatically used as the\n primary data center. This approach is recommended over manually selecting the local_dc.\n\n @deprecated The remote DC settings for DC-aware are not suitable for most\n scenarios that require DC failover. There is also unhandled gap between\n replication factor number of nodes failing and the full cluster failing. Only\n the remote DC settings are being deprecated.\n\n @public @memberof CassCluster\n\n @param[in] cluster\n @param[in] local_dc Primary data center to try first, or NULL to use the DC of the first connected node\n @param[in] local_dc_length Length of local_dc string\n @param[in] used_hosts_per_remote_dc (<b>deprecated</b>)\n @param[in] allow_remote_dcs_for_local_cl (<b>deprecated</b>)\n @return CASS_OK if successful, otherwise an error occurred\n\n @see cass_cluster_set_load_balance_dc_aware()"]
     pub fn cass_cluster_set_load_balance_dc_aware_n(
         cluster: *mut CassCluster,
         local_dc: *const ::std::os::raw::c_char,
