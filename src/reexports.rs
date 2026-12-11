@@ -131,6 +131,7 @@ pub const CASS_SSL_VERIFY_PEER_IDENTITY_DNS: CassSslVerifyFlags_ =
 pub const CASS_SSL_VERSION_TLS1: CassSslTlsVersion_ = CassSslTlsVersion_::CASS_SSL_VERSION_TLS1;
 pub const CASS_SSL_VERSION_TLS1_1: CassSslTlsVersion_ = CassSslTlsVersion_::CASS_SSL_VERSION_TLS1_1;
 pub const CASS_SSL_VERSION_TLS1_2: CassSslTlsVersion_ = CassSslTlsVersion_::CASS_SSL_VERSION_TLS1_2;
+pub const CASS_SSL_VERSION_TLS1_3: CassSslTlsVersion_ = CassSslTlsVersion_::CASS_SSL_VERSION_TLS1_3;
 pub const CASS_PROTOCOL_VERSION_V1: CassProtocolVersion_ =
     CassProtocolVersion_::CASS_PROTOCOL_VERSION_V1;
 pub const CASS_PROTOCOL_VERSION_V2: CassProtocolVersion_ =

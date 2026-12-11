@@ -74,7 +74,7 @@ for example `CASS_OK` and `cass_true`. To migrate:
 
 The files `src/cassandra.rs` and `src/reexports.rs` are generated from `cassandra.h` by `scripts/regenerate.sh`. The script records the bindgen version and options. Read the comments in the script before you run it.
 
-The bindings match driver 2.17.1. You need driver 2.17.0 or later to call `cass_cluster_set_histogram_refresh_interval` or `cass_ssl_set_min_protocol_version`.
+The bindings match driver 2.17.2. You need driver 2.17.0 or later to call `cass_cluster_set_histogram_refresh_interval` or `cass_ssl_set_min_protocol_version`, and driver 2.17.2 or later to use `CASS_SSL_VERSION_TLS1_3` or a NULL `local_dc` in `cass_cluster_set_load_balance_dc_aware`.
 
 ## History
 
