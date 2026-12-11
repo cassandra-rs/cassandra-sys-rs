@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+
+### Changed
+
+### Fixed
+
+## [2.1.0] - 2026-12-11
+### Added
 * `CASS_SSL_VERSION_TLS1_3`, from driver 2.17.2. Only driver 2.17.2 or later, built
   with OpenSSL 1.1.1 or later, accepts it in `cass_ssl_set_min_protocol_version`;
   other drivers return `CASS_ERROR_LIB_BAD_PARAMS`.
@@ -18,8 +25,6 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   then uses the data center of the first connected node. Earlier drivers return
   `CASS_ERROR_LIB_BAD_PARAMS` for it.
 * CI tests against driver 2.17.2.
-
-### Fixed
 
 ## [2.0.0] - 2026-12-08
 This is a breaking release. See [Upgrading to 2.0](README.md#upgrading-to-20).
@@ -172,7 +177,8 @@ released versions.
 ### Changed
 - (Pre-fork version.)
 
-[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/2.0.0...HEAD
+[Unreleased]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/2.1.0...HEAD
+[2.1.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/2.0.0...2.1.0
 [2.0.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.2.0...2.0.0
 [1.2.0]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.1...1.2.0
 [1.1.1]: https://github.com/cassandra-rs/cassandra-sys-rs/compare/1.1.0...1.1.1
