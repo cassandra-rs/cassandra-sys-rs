@@ -82,8 +82,8 @@ fn select_from_tuple(session: &mut CassSession) -> Result<(), CassError> {
                     while cass_iterator_next(item) == cass_true {
                         let value = cass_iterator_get_value(item);
 
-                        match cass_value_is_null(value) {
-                            cass_false => match cass_value_type(value) {
+                        match bool::from(cass_value_is_null(value)) {
+                            false => match cass_value_type(value) {
                                 CASS_VALUE_TYPE_VARCHAR => {
                                     let mut text = mem::zeroed();
                                     let mut text_length = mem::zeroed();
@@ -99,7 +99,7 @@ fn select_from_tuple(session: &mut CassSession) -> Result<(), CassError> {
                                     print!("<invalid type {:?}> ", other_type);
                                 }
                             },
-                            cass_true => print!("<null> "),
+                            true => print!("<null> "),
                         }
                     }
                     cass_iterator_free(item);

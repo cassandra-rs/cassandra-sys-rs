@@ -64,20 +64,20 @@ fn main() {
 
                     cass_result_free(dataset);
                 } else {
-                    eprintln!("Failed to execure statement: {}", result as u32);
+                    eprintln!("Failed to execure statement: {}", result.0);
                 }
 
                 cass_future_free(execute_future);
 
                 cass_statement_free(statement);
             } else {
-                eprintln!("Failed to connect to the database: {}", result as u32);
+                eprintln!("Failed to connect to the database: {}", result.0);
             }
             cass_future_free(connect_future);
 
             cass_session_free(session);
         } else {
-            eprintln!("Failed to set secure connection bundle: {}", result as u32);
+            eprintln!("Failed to set secure connection bundle: {}", result.0);
         }
 
         cass_cluster_free(cluster);

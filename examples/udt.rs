@@ -130,8 +130,8 @@ fn select_from_udt(session: &mut CassSession) -> Result<(), CassError> {
                         let field_value = cass_iterator_get_user_type_field_value(fields);
                         println!("{:?} ", raw2utf8(field_name, field_name_length));
 
-                        match cass_value_is_null(field_value) {
-                            cass_false => match cass_value_type(field_value) {
+                        match bool::from(cass_value_is_null(field_value)) {
+                            false => match cass_value_type(field_value) {
                                 CASS_VALUE_TYPE_VARCHAR => {
                                     let mut text = mem::zeroed();
                                     let mut text_length = mem::zeroed();
@@ -167,7 +167,7 @@ fn select_from_udt(session: &mut CassSession) -> Result<(), CassError> {
                                 }
                                 _ => print!("<invalid> "),
                             },
-                            cass_true => print!("<null> "),
+                            true => print!("<null> "),
                         }
 
                         println!();
