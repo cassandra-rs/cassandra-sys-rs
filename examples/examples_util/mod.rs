@@ -2,8 +2,9 @@
 
 use cassandra_cpp_sys::*;
 
-use std::ffi::CString;
+use std::ffi::{CStr, CString};
 use std::mem;
+use std::os::raw::c_char;
 
 pub fn print_error(future: &mut CassFuture) {
     unsafe {
@@ -11,6 +12,16 @@ pub fn print_error(future: &mut CassFuture) {
         let mut message_length = mem::zeroed();
         cass_future_error_message(future, &mut message, &mut message_length);
         println!("Error: {:?}", raw2utf8(message, message_length));
+    }
+}
+
+/// Format a UUID with `cass_uuid_string`, which writes a NUL-terminated string
+/// of `CASS_UUID_STRING_LENGTH` bytes (including the NUL) to its output buffer.
+pub fn uuid_to_string(uuid: CassUuid) -> String {
+    let mut buf: [c_char; CASS_UUID_STRING_LENGTH as usize] = [0; CASS_UUID_STRING_LENGTH as usize];
+    unsafe {
+        cass_uuid_string(uuid, buf.as_mut_ptr());
+        CStr::from_ptr(buf.as_ptr()).to_string_lossy().into_owned()
     }
 }
 
@@ -42,7 +53,6 @@ pub fn execute_query(session: &mut CassSession, query: &str) -> Result<(), CassE
         let statement = cass_statement_new(cstring.as_ptr(), 0);
         let future = &mut *cass_session_execute(session, statement);
         cass_future_wait(future);
-        cass_future_error_code(future);
         let result = match cass_future_error_code(future) {
             CASS_OK => Ok(()),
             rc => {

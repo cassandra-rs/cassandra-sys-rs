@@ -50,7 +50,6 @@ fn execute_query(session: &mut CassSession, query: &str) -> Result<(), CassError
         let statement = cass_statement_new(query.as_ptr(), 0);
         let future = &mut *cass_session_execute(session, statement);
         cass_future_wait(future);
-        cass_future_error_code(future);
         let result = match cass_future_error_code(future) {
             CASS_OK => Ok(()),
             rc => {
@@ -158,10 +157,9 @@ fn select_from_basic(session: &mut CassSession, key: &str) -> Result<Basic, Cass
                         cass_row_get_column_by_name(row, i64_name.as_ptr()),
                         &mut output.i64,
                     );
-
-                    cass_result_free(result);
-                    cass_iterator_free(iterator);
                 }
+                cass_iterator_free(iterator);
+                cass_result_free(result);
             }
             rc => println!("{:?}", rc),
         }
@@ -191,6 +189,7 @@ fn main() {
                 println!("Could not connect session: {:?}", rc);
                 cass_cluster_free(cluster);
                 cass_session_free(session);
+                return;
             }
         };
 

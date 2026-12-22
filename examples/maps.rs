@@ -91,11 +91,14 @@ fn select_from_maps(session: &mut CassSession, key: &str) -> Result<(), CassErro
                         );
                     }
                     cass_iterator_free(iterator);
-                    cass_result_free(result);
                 }
+                cass_result_free(result);
                 Ok(())
             }
-            rc => Err(rc),
+            rc => {
+                print_error(future);
+                Err(rc)
+            }
         };
         cass_future_free(future);
         cass_statement_free(statement);

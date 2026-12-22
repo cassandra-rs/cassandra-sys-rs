@@ -11,8 +11,6 @@ use std::mem;
 
 use cassandra_cpp_sys::*;
 
-const CASS_UUID_STRING_LENGTH: usize = 37;
-
 fn print_indent(indent: u32) {
     for _ in 0..indent {
         print!("\t");
@@ -25,7 +23,6 @@ unsafe fn print_schema_value(value: &CassValue) {
     let mut d: f64 = mem::zeroed();
     // let mut s:CassString=mem::zeroed();
     let mut u: CassUuid = mem::zeroed();
-    let mut us: [i8; CASS_UUID_STRING_LENGTH] = mem::zeroed();
 
     match cass_value_type(value) {
         CASS_VALUE_TYPE_INT => {
@@ -58,8 +55,7 @@ unsafe fn print_schema_value(value: &CassValue) {
 
         CASS_VALUE_TYPE_UUID => {
             cass_value_get_uuid(value, &mut u);
-            cass_uuid_string(u, &mut *us.as_mut_ptr());
-            println!("<us - FIXME>");
+            println!("{}", uuid_to_string(u));
         }
 
         CASS_VALUE_TYPE_LIST => {
@@ -70,8 +66,8 @@ unsafe fn print_schema_value(value: &CassValue) {
             print_schema_map(value);
         }
         _ => match cass_value_is_null(value) {
-            cass_true => println!("<unhandled type>: {:?}", cass_value_type(value)),
-            cass_false => println!("null"),
+            cass_true => println!("null"),
+            cass_false => println!("<unhandled type>: {:?}", cass_value_type(value)),
         },
     }
 }
@@ -98,8 +94,9 @@ unsafe fn print_schema_map(value: &CassValue) {
 
     print!("[[ ");
     while cass_iterator_next(iterator) == cass_true {
-        if is_first == cass_false {}
-        print!(", ");
+        if is_first == cass_false {
+            print!(", ")
+        };
         print_schema_value(&*cass_iterator_get_map_key(iterator));
         print!(" : ");
         print_schema_value(&*cass_iterator_get_map_value(iterator));

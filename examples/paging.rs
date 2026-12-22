@@ -7,7 +7,6 @@ use std::ffi::CString;
 mod examples_util;
 use examples_util::*;
 
-use std::ffi::CStr;
 use std::mem;
 
 use cassandra_cpp_sys::*;
@@ -65,13 +64,11 @@ fn select_from_paging(session: &mut CassSession) {
 
                     while cass_iterator_next(iterator) == cass_true {
                         let row = &*cass_iterator_get_row(iterator);
-                        let mut key_str: [i8; 37] = mem::zeroed();
                         let mut key = mem::zeroed();
                         let mut value = mem::zeroed();
                         let mut value_length = mem::zeroed();
 
                         cass_value_get_uuid(cass_row_get_column(row, 0), &mut key);
-                        cass_uuid_string(key, key_str[..].as_mut_ptr());
 
                         cass_value_get_string(
                             cass_row_get_column(row, 1),
@@ -79,8 +76,8 @@ fn select_from_paging(session: &mut CassSession) {
                             &mut value_length,
                         );
                         println!(
-                            "key: {:?} value: {:?}",
-                            CStr::from_ptr(key_str[..].as_ptr()),
+                            "key: {} value: {:?}",
+                            uuid_to_string(key),
                             raw2utf8(value, value_length).unwrap()
                         );
                     }
@@ -95,6 +92,8 @@ fn select_from_paging(session: &mut CassSession) {
                 }
                 _ => {
                     print_error(&mut *future);
+                    cass_future_free(future);
+                    break;
                 }
             }
         }

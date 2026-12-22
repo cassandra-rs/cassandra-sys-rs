@@ -21,9 +21,9 @@ unsafe extern "C" fn on_log(message: *const CassLogMessage, data: *mut raw::c_vo
         message.time_ms / 1000,
         message.time_ms % 1000,
         message.severity,
-        message.file,
+        CStr::from_ptr(message.file),
         message.line,
-        message.function,
+        CStr::from_ptr(message.function),
         CStr::from_ptr(message.message[..].as_ptr())
     );
 }

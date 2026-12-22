@@ -6,15 +6,10 @@ extern crate cassandra_cpp_sys;
 mod examples_util;
 use examples_util::*;
 
-use std::ffi::CStr;
 use std::ffi::CString;
 use std::mem;
 
-use std::str;
-
 use cassandra_cpp_sys::*;
-
-const CASS_UUID_STRING_LENGTH: usize = 37;
 
 fn insert_into_log(
     session: &mut CassSession,
@@ -34,24 +29,21 @@ fn insert_into_log(
         cass_statement_bind_uuid(statement, 1, time);
         cass_statement_bind_string(statement, 2, entry.as_ptr());
 
-        let future = cass_session_execute(session, statement);
+        let future = &mut *cass_session_execute(session, statement);
 
         cass_future_wait(future);
 
-        let rc = cass_future_error_code(future);
-        cass_future_free(future);
-        cass_statement_free(statement);
-
-        match rc {
+        let result = match cass_future_error_code(future) {
             CASS_OK => Ok(()),
             err => {
-                let mut message = mem::zeroed();
-                let mut message_length = mem::zeroed();
-                cass_future_error_message(future, &mut message, &mut message_length);
-                println!("{:?}", raw2utf8(message, message_length));
+                print_error(future);
                 Err(err)
             }
-        }
+        };
+
+        cass_future_free(future);
+        cass_statement_free(statement);
+        result
     }
 }
 
@@ -79,7 +71,6 @@ fn select_from_log(session: &mut CassSession, key: &str) -> Result<(), CassError
                     let mut time: CassUuid = mem::zeroed();
                     let mut entry = mem::zeroed();
                     let mut entry_length = mem::zeroed();
-                    let mut time_str: [i8; CASS_UUID_STRING_LENGTH] = [0; CASS_UUID_STRING_LENGTH];
 
                     cass_value_get_string(cass_row_get_column(row, 0), &mut key, &mut key_length);
                     cass_value_get_uuid(cass_row_get_column(row, 1), &mut time);
@@ -88,12 +79,12 @@ fn select_from_log(session: &mut CassSession, key: &str) -> Result<(), CassError
                         &mut entry,
                         &mut entry_length,
                     );
-                    let mut output: i8 = mem::zeroed();
-                    cass_uuid_string(time, &mut output);
-                    let output = CStr::from_ptr(&output);
-                    println!("{:?}", str::from_utf8(output.to_bytes()).unwrap());
-
-                    cass_uuid_string(time, time_str[..].as_mut_ptr());
+                    println!(
+                        "{} {} {}",
+                        raw2utf8(key, key_length).unwrap(),
+                        uuid_to_string(time),
+                        raw2utf8(entry, entry_length).unwrap()
+                    );
                 }
                 cass_result_free(result);
                 cass_iterator_free(iterator);

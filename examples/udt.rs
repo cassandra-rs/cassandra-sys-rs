@@ -9,22 +9,18 @@ use examples_util::*;
 use std::ffi::CString;
 use std::mem;
 
-const CASS_UUID_STRING_LENGTH: usize = 37;
-
 fn insert_into_udt(
     session: &mut CassSession,
     schema_meta: &CassSchemaMeta,
     uuid_gen: &mut CassUuidGen,
 ) -> Result<(), CassError> {
     unsafe {
-        let mut id_str: [i8; CASS_UUID_STRING_LENGTH] = [0; CASS_UUID_STRING_LENGTH];
-
         let query = CString::new("INSERT INTO examples.udt (id, address) VALUES (?, ?)").unwrap();
 
         let statement = cass_statement_new(query.as_ptr(), 2);
         let mut id = mem::zeroed();
         cass_uuid_gen_time(uuid_gen, &mut id);
-        cass_uuid_string(id, id_str[..].as_mut_ptr());
+        let id_str = CString::new(uuid_to_string(id)).unwrap();
 
         let keyspace = CString::new("examples").unwrap();
         let keyspace_meta = cass_schema_meta_keyspace_by_name(schema_meta, keyspace.as_ptr());
@@ -57,18 +53,10 @@ fn insert_into_udt(
                 }
 
                 let street_name = CString::new("street").unwrap();
-                cass_user_type_set_string_by_name(
-                    address,
-                    street_name.as_ptr(),
-                    id_str[..].as_mut_ptr(),
-                );
+                cass_user_type_set_string_by_name(address, street_name.as_ptr(), id_str.as_ptr());
 
                 let city_name = CString::new("city").unwrap();
-                cass_user_type_set_string_by_name(
-                    address,
-                    city_name.as_ptr(),
-                    id_str[..].as_mut_ptr(),
-                );
+                cass_user_type_set_string_by_name(address, city_name.as_ptr(), id_str.as_ptr());
 
                 let zip_name = CString::new("zip").unwrap();
                 cass_user_type_set_int32_by_name(
@@ -118,7 +106,6 @@ fn select_from_udt(session: &mut CassSession) -> Result<(), CassError> {
                 let rows = cass_iterator_from_result(result);
 
                 while cass_iterator_next(rows) == cass_true {
-                    let mut id_str: [i8; CASS_UUID_STRING_LENGTH] = [0; CASS_UUID_STRING_LENGTH];
                     let row = cass_iterator_get_row(rows);
 
                     let id_name = CString::new("id").unwrap();
@@ -129,9 +116,8 @@ fn select_from_udt(session: &mut CassSession) -> Result<(), CassError> {
                     let fields = cass_iterator_fields_from_user_type(address_value);
                     let mut id = mem::zeroed();
                     cass_value_get_uuid(id_value, &mut id);
-                    cass_uuid_string(id, id_str[..].as_mut_ptr());
 
-                    println!("id {:?} ", id_str[..].as_mut_ptr());
+                    println!("id {} ", uuid_to_string(id));
 
                     while !fields.is_null() && cass_iterator_next(fields) == cass_true {
                         let mut field_name = mem::zeroed();
@@ -175,7 +161,9 @@ fn select_from_udt(session: &mut CassSession) -> Result<(), CassError> {
                                             cass_value_get_int32(phone_number_value, &mut i);
                                             println!("{:?} ", i);
                                         }
+                                        cass_iterator_free(phone_fields);
                                     }
+                                    cass_iterator_free(phone_numbers);
                                 }
                                 _ => print!("<invalid> "),
                             },
@@ -184,10 +172,13 @@ fn select_from_udt(session: &mut CassSession) -> Result<(), CassError> {
 
                         println!();
                     }
-
-                    cass_result_free(result);
-                    cass_iterator_free(rows);
+                    if !fields.is_null() {
+                        cass_iterator_free(fields);
+                    }
                 }
+
+                cass_iterator_free(rows);
+                cass_result_free(result);
             }
             _ => print_error(future),
         }
@@ -242,6 +233,7 @@ fn main() {
 
         insert_into_udt(session, &*schema_meta, uuid_gen).unwrap();
         select_from_udt(session).unwrap();
+        cass_schema_meta_free(schema_meta);
 
         let close_future = cass_session_close(session);
         cass_future_wait(close_future);

@@ -24,7 +24,7 @@ Follow the steps in the
 [cpp driver docs](https://github.com/datastax/cpp-driver/tree/master/topics#installation)
 to do so. Pre-built packages are available for most platforms.
 
-Make sure that the driver (specifically `libcassandra_static.a` and `libcassandra.so`) are in your `/usr/local/lib64/` directory.
+Make sure that the driver's shared library (`libcassandra.so`) is on the linker search path; see [Compilation](#compilation).
 
 You can use this crate from cargo as `cassandra-cpp-sys`.
 
@@ -44,13 +44,13 @@ to this project.
 
 You must have the DataStax driver installed on your system in order to build this crate.
 
-By default, `/usr/lib`, `/usr/local/lib64`, and `/usr/local/lib` are added to the linker search path.
+This crate links the driver dynamically. By default, `/usr/lib`, `/usr/lib64`, `/usr/local/lib`, and `/usr/local/lib64` are added to the linker search path, together with the Debian/Ubuntu multiarch directories (e.g. `/usr/lib/x86_64-linux-gnu`) when targeting Linux and Homebrew's OpenSSL directories when targeting macOS.
 
 A semicolon separated list of additional directories to add to the linker search path may be specified through the `CASSANDRA_SYS_LIB_PATH` environment variable.
 
 ## Feature flags
 
-This crate includes the feature flag `early_access_min_tls_version`, which allows you to build against a version of the DataStax driver including the `cass_ssl_set_min_protocol_version` method, as defined in [this PR](https://github.com/datastax/cpp-driver/pull/525). You must have a version of the driver supporting this installed local to be able to compile (and run) with this feature flag.
+This crate includes the feature flag `early_access_min_tls_version`, which allows you to build against a version of the DataStax driver including the `cass_ssl_set_min_protocol_version` method, as defined in [this PR](https://github.com/datastax/cpp-driver/pull/525). You must have a version of the driver supporting this installed local to be able to compile (and run) with this feature flag; that method was released in version 2.17.0 of the driver.
 
 When this this feature is available in the mainline driver this flag will be set to do nothing and deprecated, and the functions will be added to the main library. The flag will then be retired in the next breaking change.
 

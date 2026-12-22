@@ -59,7 +59,7 @@ fn insert_into_basic(
         let float_name = CString::new("flt").unwrap();
         cass_statement_bind_float_by_name(statement, float_name.as_ptr(), basic.flt);
 
-        let double_name = CString::new("double").unwrap();
+        let double_name = CString::new("dbl").unwrap();
         cass_statement_bind_double_by_name(statement, double_name.as_ptr(), basic.dbl);
 
         let i32_name = CString::new("i32").unwrap();
@@ -151,7 +151,7 @@ fn select_from_basic(
                 cass_iterator_free(iterator);
                 cass_result_free(result);
 
-                Ok(basic)
+                Ok(output)
             }
             _ => {
                 print_error(future);

@@ -9,6 +9,7 @@ use std::fs::File;
 use std::io::Read;
 use std::io::Result as IoResult;
 use std::mem;
+use std::os::raw::c_char;
 
 fn load_trusted_cert_file(file: &str, ssl: &mut CassSsl) -> IoResult<()> {
     unsafe {
@@ -18,7 +19,8 @@ fn load_trusted_cert_file(file: &str, ssl: &mut CassSsl) -> IoResult<()> {
         let byte_len = file.read_to_end(&mut cert)?;
         match byte_len == cert_size {
             true => {
-                let rc = cass_ssl_add_trusted_cert_n(ssl, cert.as_ptr() as *const i8, cert_size);
+                let rc =
+                    cass_ssl_add_trusted_cert_n(ssl, cert.as_ptr() as *const c_char, cert_size);
                 match rc {
                     CASS_OK => Ok(()),
                     rc => {
@@ -66,7 +68,7 @@ fn main() {
             CASS_OK => {
                 // Build statement and execute query
                 let query =
-                    CString::new("SELECT keyspace_name FROM system.schema_keyspaces;").unwrap();
+                    CString::new("SELECT keyspace_name FROM system_schema.keyspaces;").unwrap();
                 let statement = cass_statement_new(query.as_ptr(), 0);
 
                 let result_future = cass_session_execute(session, statement);

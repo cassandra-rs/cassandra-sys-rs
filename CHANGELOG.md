@@ -7,10 +7,30 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [Unreleased]
 ### Added
+* Unit tests for `raw2utf8` and the `cass_bool_t` conversions.
+* CI now runs the examples against the Cassandra service container.
 
 ### Changed
+* Use the 2021 edition (previously defaulted to 2015). This does not affect the public API.
+* The build script now uses the target's OS and architecture rather than the host's
+  when choosing the C++ standard library and multiarch library directories, so
+  cross-compilation picks the right ones. It reads `CASSANDRA_SYS_LIB_PATH` at
+  build-script run time and reruns when it changes.
+* CI: replace the retired Ubuntu 20.04 runners with 24.04, update actions, and deny
+  clippy warnings. The driver is fetched from its new home at
+  `apache/cassandra-cpp-driver` and checked against the expected commit.
 
 ### Fixed
+* `raw2utf8` no longer has undefined behaviour when passed a null pointer (as left in
+  an out-parameter when, e.g., `cass_value_get_string` returns
+  `CASS_ERROR_LIB_NULL_VALUE`); it returns an empty string.
+* Examples: fix stack buffer overflows when formatting UUIDs (`tuple`, `uuid`),
+  use-after-free (`udt`, `uuid`), an infinite loop on error (`paging`), inverted
+  null checks (`tuple`, `schema_meta`), a wrong column name and vacuous assertions
+  (`bind_by_name`), a use-after-free on connect failure (`named_parameters`),
+  a query against a table removed in Cassandra 3.0 (`ssl`), an unsupported protocol
+  version request (`collections`), resource leaks, and assumptions that `c_char` is
+  `i8`.
 
 ## [1.1.1] - 2024-06-18
 
