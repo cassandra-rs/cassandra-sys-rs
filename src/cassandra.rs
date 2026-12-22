@@ -26,13 +26,16 @@ pub const __USE_ATFILE: u32 = 1;
 pub const __USE_FORTIFY_LEVEL: u32 = 0;
 pub const __GLIBC_USE_DEPRECATED_GETS: u32 = 0;
 pub const __GLIBC_USE_DEPRECATED_SCANF: u32 = 0;
+pub const __GLIBC_USE_C2X_STRTOL: u32 = 0;
 pub const _STDC_PREDEF_H: u32 = 1;
 pub const __STDC_IEC_559__: u32 = 1;
+pub const __STDC_IEC_60559_BFP__: u32 = 201404;
 pub const __STDC_IEC_559_COMPLEX__: u32 = 1;
+pub const __STDC_IEC_60559_COMPLEX__: u32 = 201404;
 pub const __STDC_ISO_10646__: u32 = 201706;
 pub const __GNU_LIBRARY__: u32 = 6;
 pub const __GLIBC__: u32 = 2;
-pub const __GLIBC_MINOR__: u32 = 34;
+pub const __GLIBC_MINOR__: u32 = 39;
 pub const _SYS_CDEFS_H: u32 = 1;
 pub const __glibc_c99_flexarr_available: u32 = 1;
 pub const __LDOUBLE_REDIRECTS_TO_FLOAT128_ABI: u32 = 0;
@@ -56,6 +59,7 @@ pub const _BITS_TIME64_H: u32 = 1;
 pub const _BITS_WCHAR_H: u32 = 1;
 pub const _BITS_STDINT_INTN_H: u32 = 1;
 pub const _BITS_STDINT_UINTN_H: u32 = 1;
+pub const _BITS_STDINT_LEAST_H: u32 = 1;
 pub const INT8_MIN: i32 = -128;
 pub const INT16_MIN: i32 = -32768;
 pub const INT32_MIN: i32 = -2147483648;
@@ -94,8 +98,8 @@ pub const SIZE_MAX: i32 = -1;
 pub const WINT_MIN: u32 = 0;
 pub const WINT_MAX: u32 = 4294967295;
 pub const CASS_VERSION_MAJOR: u32 = 2;
-pub const CASS_VERSION_MINOR: u32 = 16;
-pub const CASS_VERSION_PATCH: u32 = 0;
+pub const CASS_VERSION_MINOR: u32 = 17;
+pub const CASS_VERSION_PATCH: u32 = 1;
 pub const CASS_VERSION_SUFFIX: &[u8; 1usize] = b"\0";
 pub const CASS_UINT64_MAX: i32 = -1;
 pub const CASS_INET_V4_LENGTH: u32 = 4;
@@ -811,6 +815,14 @@ pub enum CassSslVerifyFlags_ {
     CASS_SSL_VERIFY_PEER_IDENTITY_DNS = 4,
 }
 pub use self::CassSslVerifyFlags_ as CassSslVerifyFlags;
+#[repr(u32)]
+#[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
+pub enum CassSslTlsVersion_ {
+    CASS_SSL_VERSION_TLS1 = 0,
+    CASS_SSL_VERSION_TLS1_1 = 1,
+    CASS_SSL_VERSION_TLS1_2 = 2,
+}
+pub use self::CassSslTlsVersion_ as CassSslTlsVersion;
 #[repr(u32)]
 #[derive(Debug, Copy, Clone, Hash, PartialEq, Eq)]
 pub enum CassProtocolVersion_ {
@@ -2564,20 +2576,6 @@ extern "C" {
     pub fn cass_cluster_set_use_schema(cluster: *mut CassCluster, enabled: cass_bool_t);
 }
 extern "C" {
-    #[doc = " Enable/Disable retrieving hostnames for IP addresses using reverse IP lookup."]
-    #[doc = ""]
-    #[doc = " This is useful for authentication (Kerberos) or encryption (SSL) services"]
-    #[doc = " that require a valid hostname for verification."]
-    #[doc = ""]
-    #[doc = " <b>Default:</b> cass_false (disabled)."]
-    #[doc = ""]
-    #[doc = " @public @memberof CassCluster"]
-    #[doc = ""]
-    #[doc = " @param[in] cluster"]
-    #[doc = " @param[in] enabled"]
-    #[doc = " @return CASS_OK if successful, otherwise an error occurred"]
-    #[doc = ""]
-    #[doc = " @see cass_cluster_set_resolve_timeout()"]
     pub fn cass_cluster_set_use_hostname_resolution(
         cluster: *mut CassCluster,
         enabled: cass_bool_t,
@@ -2924,6 +2922,28 @@ extern "C" {
         cluster: *mut CassCluster,
         interval_secs: ::std::os::raw::c_uint,
     );
+}
+extern "C" {
+    #[doc = " Sets the amount of time after which metric histograms should be refreshed."]
+    #[doc = " Upon refresh histograms are reset to zero, effectively dropping any history to"]
+    #[doc = " that point.  Refresh occurs when a snapshot is requested so ths value should"]
+    #[doc = " be thought of as a minimum time to refresh."]
+    #[doc = ""]
+    #[doc = " If refresh is not enabled the driver will continue to accumulate histogram"]
+    #[doc = " data over the life of a session; this is the default behaviour and replicates"]
+    #[doc = " the behaviour of previous versions."]
+    #[doc = ""]
+    #[doc = " Note that the specified interval must be > 0 otherwise CASS_ERROR_LIB_BAD_PARAMS"]
+    #[doc = " will be returned."]
+    #[doc = ""]
+    #[doc = " @public @memberof CassCluster"]
+    #[doc = ""]
+    #[doc = " @param cluster"]
+    #[doc = " @param refresh_interval Minimum interval (in milliseconds) for refresh interval"]
+    pub fn cass_cluster_set_histogram_refresh_interval(
+        cluster: *mut CassCluster,
+        refresh_interval: ::std::os::raw::c_uint,
+    ) -> CassError;
 }
 extern "C" {
     #[doc = " Creates a new session."]
@@ -4525,9 +4545,9 @@ extern "C" {
     #[doc = " CASS_SSL_VERIFY_PEER_IDENTITY - IP address matches the certificate's"]
     #[doc = " common name or one of its subject alternative names. This implies the"]
     #[doc = " certificate is also present."]
-    #[doc = " CASS_SSL_VERIFY_PEER_IDENTITY_DNS - Hostname matches the certificate's"]
-    #[doc = " common name or one of its subject alternative names. This implies the"]
-    #[doc = " certificate is also present. Hostname resolution must also be enabled."]
+    #[doc = " CASS_SSL_VERIFY_PEER_IDENTITY_DNS -  Do not use. This option requires the"]
+    #[doc = " use of reverse DNS lookup which is not sufficient to protect against"]
+    #[doc = " man-in-the-middle attacks."]
     #[doc = ""]
     #[doc = " <b>Default:</b> CASS_SSL_VERIFY_PEER_CERT"]
     #[doc = ""]
@@ -4537,7 +4557,6 @@ extern "C" {
     #[doc = " @param[in] flags"]
     #[doc = " @return CASS_OK if successful, otherwise an error occurred"]
     #[doc = ""]
-    #[doc = " @see cass_cluster_set_use_hostname_resolution()"]
     pub fn cass_ssl_set_verify_flags(ssl: *mut CassSsl, flags: ::std::os::raw::c_int);
 }
 extern "C" {
@@ -4606,6 +4625,21 @@ extern "C" {
         key_length: usize,
         password: *const ::std::os::raw::c_char,
         password_length: usize,
+    ) -> CassError;
+}
+extern "C" {
+    #[doc = " Set minimum supported client-side protocol version. This will prevent the"]
+    #[doc = " connection using protocol versions earlier than the specified one. Useful"]
+    #[doc = " for preventing TLS downgrade attacks."]
+    #[doc = ""]
+    #[doc = " @public @memberof CassSsl"]
+    #[doc = ""]
+    #[doc = " @param[in] ssl"]
+    #[doc = " @param[in] min_version"]
+    #[doc = " @return CASS_OK if successful, otherwise an error occurred."]
+    pub fn cass_ssl_set_min_protocol_version(
+        ssl: *mut CassSsl,
+        min_version: CassSslTlsVersion,
     ) -> CassError;
 }
 extern "C" {
@@ -5302,7 +5336,7 @@ extern "C" {
     #[doc = " @public @memberof CassStatement"]
     #[doc = ""]
     #[doc = " @param statement"]
-    #[doc = " @param address"]
+    #[doc = " @param node"]
     #[doc = " @return CASS_OK if successful, otherwise an error occurred."]
     #[doc = ""]
     #[doc = " @see cass_future_coordinator()"]

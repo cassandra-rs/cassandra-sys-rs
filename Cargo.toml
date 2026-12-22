@@ -8,7 +8,7 @@ keywords = ["Cassandra", "binding", "CQL", "client", "database" ]
 categories = [ "api-bindings", "database", "external-ffi-bindings" ]
 license = "Apache-2.0"
 name = "cassandra-cpp-sys"
-version = "1.1.2-pre"
+version = "1.2.0"
 edition = "2021"
 authors = ["Keith Wansbrough <keithw@lochan.org>"]
 links = "cassandra"
@@ -23,4 +23,5 @@ env_logger = "0.11"
 
 [features]
 default = []
+# Deprecated: does nothing. The minimum TLS version API is in the main bindings since 1.2.0.
 early_access_min_tls_version = []
